@@ -1,8 +1,11 @@
 <%# The Quest Buddy: a little figure made of dots that waves (quest_buddy_controller.js
     picks welcome, a friendly wave or bye; components/_quest_buddy.scss moves it).
-    Locals: size (:large in the sidebar, :small in the phone top bar) %>
+    Locals: size (:large in the sidebar, :small in the phone top bar),
+            mood and message (optional: a page without the controller, like the
+            homepage, sets them itself, e.g. mood: "is-welcome") %>
 <% size = local_assigns.fetch(:size, :large) %>
-<div class="quest-buddy quest-buddy--<%= size %>" data-quest-buddy-target="figure">
+<% message = local_assigns[:message] %>
+<div class="quest-buddy quest-buddy--<%= size %> <%= local_assigns[:mood] %>" data-quest-buddy-target="figure">
   <svg class="quest-buddy__figure" viewBox="0 0 40 64" aria-hidden="true" focusable="false">
     <g class="quest-buddy__body">
       <circle cx="20" cy="6" r="4.4" />
@@ -26,7 +29,11 @@
     </g>
   </svg>
   <% if size == :large %>
-    <p class="quest-buddy__bubble" role="status" data-quest-buddy-target="bubble"></p>
+    <% if message %>
+      <p class="quest-buddy__bubble is-shown"><%= message %></p>
+    <% else %>
+      <p class="quest-buddy__bubble" role="status" data-quest-buddy-target="bubble"></p>
+    <% end %>
   <% else %>
     <%# Phones: the welcome only, under the top bar (the sidebar one is announced). %>
     <p class="quest-buddy__bubble" aria-hidden="true" data-quest-buddy-target="bubble" data-welcome-only></p>

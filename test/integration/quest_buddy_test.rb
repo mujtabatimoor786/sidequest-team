@@ -17,10 +17,11 @@ class QuestBuddyTest < ActionDispatch::IntegrationTest
     assert_select "div.app[data-controller~=quest-buddy]"
   end
 
-  test "the buddy is not on the login, sign-up or landing pages" do
+  # The visitor homepage has its own, static Buddy (see homepage_test.rb).
+  test "the buddy is not on the login or sign-up pages" do
     sign_out @user
 
-    [new_user_session_path, new_user_registration_path, root_path].each do |path|
+    [new_user_session_path, new_user_registration_path].each do |path|
       get path
       assert_select ".quest-buddy", count: 0
     end

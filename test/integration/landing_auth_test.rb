@@ -6,8 +6,8 @@ class LandingAuthTest < ActionDispatch::IntegrationTest
     @organizer = create_organizer
   end
 
-  test "the landing page shows the sign-in card with an email field" do
-    get root_path
+  test "the log in page shows the sign-in card with an email field" do
+    get new_user_session_path
 
     assert_response :success
     assert_select ".landing-page .sq-logo img.sq-logo-dark[alt=SideQuest]"

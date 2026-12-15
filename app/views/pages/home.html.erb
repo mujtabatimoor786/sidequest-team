@@ -1,1 +1,162 @@
-<%= render "pages/landing", card: "sign_in" %>
+<%# The homepage for new visitors: what SideQuest is, how it works, and the way in.
+    Signed-in people never see it (PagesController#home sends them to My groups).
+    Logging in and signing up have their own pages (pages/_landing).
+    Styles: pages/_home.scss, with the same photo and glass as the landing page. %>
+<% content_for :title, "SideQuest: plan less, meet more" %>
+
+<main class="home-page">
+  <%# Hero: the hilltop photo, the pitch, the quest map and the Buddy saying hi. %>
+  <div class="home-hero-wrap">
+    <div class="home-backdrop" aria-hidden="true"><div class="home-photo"></div></div>
+
+    <nav class="home-nav home-glass home-rise" aria-label="Main">
+      <%= link_to root_path, class: "home-nav__logo", aria: { label: "SideQuest home" } do %>
+        <%= render "shared/logo", height: "2rem" %>
+      <% end %>
+      <div class="home-nav__links d-none d-lg-flex">
+        <a href="#how-it-works">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#for-friends">For friends</a>
+      </div>
+      <div class="home-nav__actions">
+        <%= render "shared/theme_toggle" %>
+        <%= link_to "Log in", new_user_session_path, class: "btn btn-sm btn-outline-secondary d-none d-sm-inline-block" %>
+        <%= link_to "Get started", new_user_registration_path, class: "btn btn-sm btn-primary" %>
+      </div>
+    </nav>
+
+    <section class="home-hero">
+      <div class="home-hero__text">
+        <span class="home-eyebrow home-rise" style="--delay: .15s">
+          <span class="home-eyebrow__dot"></span> Group plans, minus the group chat
+        </span>
+        <h1 class="home-headline home-rise" style="--delay: .3s">
+          Plan less.<br><span class="text-primary">Meet more.</span>
+        </h1>
+        <p class="home-lead home-rise" style="--delay: .45s">
+          Create an event, send each friend their own link, and let everyone share when
+          they’re free, what they like and what they can spend. SideQuest finds the best day,
+          SideKick suggests what to do, and the group votes.
+        </p>
+        <div class="home-cta home-rise" style="--delay: .6s">
+          <%= link_to "Start planning, it’s free", new_user_registration_path, class: "btn btn-primary btn-lg" %>
+          <%= link_to "Log in", new_user_session_path, class: "btn btn-outline-secondary btn-lg" %>
+        </div>
+        <p class="home-note home-rise" style="--delay: .7s">Friends answer from their link. No account, no app to install.</p>
+      </div>
+
+      <div class="home-hero__visual home-rise" style="--delay: .65s">
+        <div class="home-map home-glass d-none d-md-block">
+          <div class="home-map__label">Your quest</div>
+          <%= render "pages/quest_map" %>
+        </div>
+        <div class="home-buddy">
+          <%= render "shared/quest_buddy", size: :large, mood: "is-welcome", message: "Hi! Ready for a quest?" %>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <%# How it works: the app's real flow, in three steps. %>
+  <section id="how-it-works" class="home-section">
+    <div class="home-section__head">
+      <span class="home-kicker">How it works</span>
+      <h2>From “we should hang out” to a plan, in three steps</h2>
+    </div>
+    <ol class="home-steps list-unstyled">
+      <% [["Make a group and an event", "Pick your crew, name the plan and set the window of possible dates."],
+          ["Send one link per friend", "Share it on WhatsApp or by email. Each friend adds their free days, budget and what they like."],
+          ["Vote, lock it in, go", "Everyone ranks the ideas. You make it final and the group gets its Quest Ticket."]
+         ].each_with_index do |(title, text), index| %>
+        <li class="home-step home-glass">
+          <span class="home-step__number"><%= index + 1 %></span>
+          <h3><%= title %></h3>
+          <p><%= text %></p>
+        </li>
+      <% end %>
+    </ol>
+  </section>
+
+  <%# Features: what each part of the app does for the organizer. %>
+  <section id="features" class="home-section">
+    <div class="home-section__head">
+      <span class="home-kicker">Features</span>
+      <h2>Everything the group chat can’t do</h2>
+    </div>
+    <div class="home-features">
+      <% [["calendar", "teal", "Best days, found for you", "See which days most people are free at a glance, no spreadsheet."],
+          ["sparkle", "lime", "SideKick ideas", "Your AI sidekick suggests activities that fit everyone’s budget and taste."],
+          ["check", "orange", "Ranked polls", "Friends rank dates and ideas. 1st choice gets the most points."],
+          ["whatsapp", "teal", "Friendly nudges", "One tap sends a reminder on WhatsApp or by email to whoever hasn’t answered."],
+          ["users", "lime", "Groups for every crew", "Uni friends, family, the climbing crew: plans stay with the right people."],
+          ["calendar", "orange", "The Quest Ticket", "When it’s final, everyone gets a ticket with the when, where and a countdown."]
+         ].each do |icon, color, title, text| %>
+        <article class="home-feature home-glass">
+          <span class="home-feature__icon home-feature__icon--<%= color %>"><%= render "shared/icons/#{icon}" %></span>
+          <h3><%= title %></h3>
+          <p><%= text %></p>
+        </article>
+      <% end %>
+    </div>
+  </section>
+
+  <%# The guest side: friends never need an account. %>
+  <section id="for-friends" class="home-section home-friends">
+    <div class="home-friends__text">
+      <span class="home-kicker">For your friends</span>
+      <h2>No account needed. Just their link.</h2>
+      <p>
+        Each friend gets a personal link. They open it, pick the days they’re free, set a budget,
+        say what they’re into and vote. That’s it: no sign-up, no password, no app.
+      </p>
+      <ul class="home-checks list-unstyled">
+        <li><%= render "shared/icons/check" %> Works on any phone</li>
+        <li><%= render "shared/icons/check" %> Answers in about a minute</li>
+        <li><%= render "shared/icons/check" %> Change your answers any time</li>
+      </ul>
+    </div>
+    <%# A picture of the invite page, for the eye only. %>
+    <div class="home-phone" aria-hidden="true">
+      <div class="home-phone__screen">
+        <div class="home-phone__hero"></div>
+        <div class="home-phone__card">
+          <span class="home-phone__from">Mujtaba invited you</span>
+          <strong>You’re invited to Lisbon weekend!</strong>
+          <span class="home-phone__days">
+            <% %w[Thu Fri Sat].each_with_index do |day, i| %>
+              <span class="<%= "is-on" unless i == 1 %>"><%= day %></span>
+            <% end %>
+          </span>
+          <span class="home-phone__btn">Send my answers</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <%# The closing call. %>
+  <section class="home-section">
+    <div class="home-final home-glass">
+      <div>
+        <h2>Your next side quest starts with one link.</h2>
+        <p>Free to use. Set up your first event in under a minute.</p>
+      </div>
+      <div class="home-final__actions">
+        <%= render "shared/quest_buddy", size: :small, mood: "is-wave" %>
+        <%= link_to "Get started", new_user_registration_path, class: "btn btn-primary btn-lg" %>
+      </div>
+    </div>
+  </section>
+
+  <footer class="home-footer">
+    <div class="home-footer__brand">
+      <%= render "shared/logo", height: "1.5rem" %>
+      <span>Plan less. Meet more.</span>
+    </div>
+    <nav class="home-footer__links" aria-label="Footer">
+      <%= link_to "Log in", new_user_session_path %>
+      <%= link_to "Sign up", new_user_registration_path %>
+      <a href="#how-it-works">How it works</a>
+    </nav>
+    <span class="home-footer__copy">© <%= Date.current.year %> SideQuest</span>
+  </footer>
+</main>
