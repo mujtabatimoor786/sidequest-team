@@ -140,3 +140,11 @@
   .quest-buddy,
   .quest-buddy-farewell { animation: none !important; transition: none !important; }
 }
+
+// Hidden upload inputs behind picture buttons (avatars/_form, groups/_form): Bootstrap's
+// .btn-check only clips them, so their full width still made phones scroll sideways.
+input[type="file"].btn-check {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
