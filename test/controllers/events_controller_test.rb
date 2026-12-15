@@ -146,7 +146,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
     get event_path(@event)
 
-    assert_select "a[href=?]", new_event_poll_path(@event), text: "New poll", count: 1
+    assert_select "main a[href=?]", new_event_poll_path(@event), text: "New poll", count: 1
   end
 
   test "the sidebar links to SideKick only once the chat exists" do
@@ -172,6 +172,36 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     get event_path(@event)
 
     assert_select "aside.sidebar a[href=?]", event_ai_chat_path(@event), count: 0
+  end
+
+  test "the sidebar links to polls and a new poll on an open event" do
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "aside.sidebar a[href=?]", event_path(@event, anchor: "polls"), text: /Polls/
+    assert_select "aside.sidebar a[href=?]", new_event_poll_path(@event), text: /New poll/
+    assert_select "section#polls"
+  end
+
+  test "a finalized event links to polls only when it has some, and never to a new poll" do
+    bowling = @event.activities.create!(title: "Bowling")
+    karaoke = @event.activities.create!(title: "Karaoke")
+    @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: bowling.id,
+                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    sign_in @organizer
+
+    get event_path(@event)
+    assert_select "aside.sidebar a[href=?]", event_path(@event, anchor: "polls"), count: 0
+    assert_select "aside.sidebar a[href=?]", new_event_poll_path(@event), count: 0
+
+    poll = @event.polls.new(question: "What should we do?", kind: :activities)
+    [bowling, karaoke].each { |activity| poll.poll_options.new(activity: activity) }
+    poll.save!(validate: false)
+    get event_path(@event)
+    assert_select "aside.sidebar a[href=?]", event_path(@event, anchor: "polls"), count: 1
+    assert_select "section#polls"
+    assert_select "aside.sidebar a[href=?]", new_event_poll_path(@event), count: 0
   end
 
   test "the phone top bar has a SideKick button: a POST until the chat exists, then a link" do

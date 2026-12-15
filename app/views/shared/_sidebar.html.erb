@@ -44,6 +44,14 @@
       <% if @event.ai_chat.present? && !@event.final_plan? %>
         <%= sidebar_link "SideKick", event_ai_chat_path(@event), icon: "sparkle" %>
       <% end %>
+      <%# Polls live on the dashboard; the panel shows on open events, and on
+          finalized ones only when there were polls. Voting closes when final. %>
+      <% if !@event.final_plan? || @event.polls.any? %>
+        <%= sidebar_link "Polls", event_path(@event, anchor: "polls"), icon: "vote" %>
+      <% end %>
+      <% unless @event.final_plan? %>
+        <%= sidebar_link "New poll", new_event_poll_path(@event), icon: "plus" %>
+      <% end %>
     <% end %>
   </nav>
 
