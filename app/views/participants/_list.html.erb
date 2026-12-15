@@ -1,69 +1,33 @@
 <%# Organizer: participants with invite links, availability and actions.
-    Usage in events/show: render "participants/list", event: @event %>
-<% participants = event.participants.includes(:availabilities).order(:created_at) %>
+    Usage in events/show: render "participants/list", event: @event
+    A long list shows the first few; the rest open under a "Show more" arrow
+    (Bootstrap collapse, so it works without any new JavaScript). %>
+<% participants = event.participants.includes(:availabilities).order(:created_at).to_a %>
+<% shown = 4 %>
 
 <% if participants.empty? %>
   <p class="text-muted">No participants yet.</p>
 <% else %>
-  <ul class="list-group mb-3">
-    <% participants.each do |participant| %>
-      <li class="list-group-item">
-        <div class="d-flex justify-content-between align-items-start gap-3">
-          <div class="flex-grow-1">
-            <strong><%= participant.name %></strong>
-            <% if participant.user_id.present? && participant.user_id == current_user&.id %>
-              <span class="text-muted">(you)</span>
-            <% end %>
-            <% if participant.access_revoked? %>
-              <span class="badge bg-secondary ms-1">Link revoked</span>
-            <% elsif participant.submitted? %>
-              <span class="badge bg-success ms-1">Responded</span>
-            <% else %>
-              <span class="badge bg-warning text-dark ms-1">Waiting</span>
-            <% end %>
-
-            <div class="small text-muted mt-1">
-              <% if participant.availabilities.any? %>
-                Available: <%= participant.availabilities.map { |a| l(a.available_on, format: :short) }.join(", ") %>
-              <% else %>
-                No dates yet
-              <% end %>
-              <% if participant.budget.present? %> · Budget: €<%= participant.budget.to_i %><% end %>
-            </div>
-
-            <% unless participant.access_revoked? %>
-              <%= render "participants/invite_link", participant: participant, css_class: "mt-2" %>
-            <% end %>
-          </div>
-
-          <div class="d-flex flex-column gap-1">
-            <%= link_to edit_event_participant_path(event, participant), class: "btn btn-sm btn-outline-primary",
-                        title: "Edit", aria: { label: "Edit #{participant.name}" } do %>
-              <%= render "shared/icons/pencil" %>
-            <% end %>
-            <%= button_to regenerate_access_event_participant_path(event, participant),
-                          method: :patch, class: "btn btn-sm btn-outline-secondary w-100",
-                          title: "New link", aria: { label: "New link for #{participant.name}" },
-                          form: { data: { turbo_confirm: "The old link will stop working. Continue?" } } do %>
-              <%= render "shared/icons/refresh" %>
-            <% end %>
-            <% unless participant.access_revoked? %>
-              <%= button_to revoke_access_event_participant_path(event, participant),
-                            method: :patch, class: "btn btn-sm btn-outline-warning w-100",
-                            title: "Revoke", aria: { label: "Revoke link for #{participant.name}" },
-                            form: { data: { turbo_confirm: "#{participant.name}'s invite link will stop working. Continue?" } } do %>
-                <%= render "shared/icons/ban" %>
-              <% end %>
-            <% end %>
-            <%= button_to event_participant_path(event, participant),
-                          method: :delete, class: "btn btn-sm btn-outline-danger w-100",
-                          title: "Remove", aria: { label: "Remove #{participant.name}" },
-                          form: { data: { turbo_confirm: "Remove #{participant.name}?" } } do %>
-              <%= render "shared/icons/trash" %>
-            <% end %>
-          </div>
-        </div>
-      </li>
+  <ul class="list-group <%= participants.size > shown ? "participant-list--more" : "mb-3" %>">
+    <% participants.first(shown).each do |participant| %>
+      <%= render "participants/list_item", event: event, participant: participant %>
     <% end %>
   </ul>
+
+  <% if participants.size > shown %>
+    <% more_id = "more-participants-#{event.id}" %>
+    <div class="collapse" id="<%= more_id %>">
+      <ul class="list-group participant-list--rest">
+        <% participants.drop(shown).each do |participant| %>
+          <%= render "participants/list_item", event: event, participant: participant %>
+        <% end %>
+      </ul>
+    </div>
+    <button type="button" class="participant-more mb-3" data-bs-toggle="collapse"
+            data-bs-target="#<%= more_id %>" aria-expanded="false" aria-controls="<%= more_id %>">
+      <span class="participant-more__closed">Show <%= participants.size - shown %> more</span>
+      <span class="participant-more__open">Show less</span>
+      <span class="participant-more__arrow"><%= render "shared/icons/chevron_down" %></span>
+    </button>
+  <% end %>
 <% end %>

@@ -1,0 +1,59 @@
+<%# One participant row in participants/_list: name and status, the actions in
+    one row beside them, then their answers and invite link. Locals: event, participant %>
+<li class="list-group-item participant-row">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="min-w-0">
+      <strong><%= participant.name %></strong>
+      <% if participant.user_id.present? && participant.user_id == current_user&.id %>
+        <span class="text-muted">(you)</span>
+      <% end %>
+      <% if participant.access_revoked? %>
+        <span class="badge bg-secondary ms-1">Link revoked</span>
+      <% elsif participant.submitted? %>
+        <span class="badge bg-success ms-1">Responded</span>
+      <% else %>
+        <span class="badge bg-warning text-dark ms-1">Waiting</span>
+      <% end %>
+    </div>
+
+    <div class="participant-row__actions d-flex gap-1">
+      <%= link_to edit_event_participant_path(event, participant), class: "btn btn-sm btn-outline-primary",
+                  title: "Edit", aria: { label: "Edit #{participant.name}" } do %>
+        <%= render "shared/icons/pencil" %>
+      <% end %>
+      <%= button_to regenerate_access_event_participant_path(event, participant),
+                    method: :patch, class: "btn btn-sm btn-outline-secondary",
+                    title: "New link", aria: { label: "New link for #{participant.name}" },
+                    form: { data: { turbo_confirm: "The old link will stop working. Continue?" } } do %>
+        <%= render "shared/icons/refresh" %>
+      <% end %>
+      <% unless participant.access_revoked? %>
+        <%= button_to revoke_access_event_participant_path(event, participant),
+                      method: :patch, class: "btn btn-sm btn-outline-warning",
+                      title: "Revoke", aria: { label: "Revoke link for #{participant.name}" },
+                      form: { data: { turbo_confirm: "#{participant.name}'s invite link will stop working. Continue?" } } do %>
+          <%= render "shared/icons/ban" %>
+        <% end %>
+      <% end %>
+      <%= button_to event_participant_path(event, participant),
+                    method: :delete, class: "btn btn-sm btn-outline-danger",
+                    title: "Remove", aria: { label: "Remove #{participant.name}" },
+                    form: { data: { turbo_confirm: "Remove #{participant.name}?" } } do %>
+        <%= render "shared/icons/trash" %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="small text-muted mt-1">
+    <% if participant.availabilities.any? %>
+      Available: <%= participant.availabilities.map { |a| l(a.available_on, format: :short) }.join(", ") %>
+    <% else %>
+      No dates yet
+    <% end %>
+    <% if participant.budget.present? %> · Budget: €<%= participant.budget.to_i %><% end %>
+  </div>
+
+  <% unless participant.access_revoked? %>
+    <%= render "participants/invite_link", participant: participant, css_class: "mt-2" %>
+  <% end %>
+</li>

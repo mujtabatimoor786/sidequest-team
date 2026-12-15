@@ -343,6 +343,69 @@ body > .container-fluid .card { animation: sq-rise .65s cubic-bezier(.2, .7, .2,
 }
 
 // ---------------------------------------------------------------------------
+// Event dashboard: participant rows (participants/_list_item) and the
+// "Show N more" arrow under a long list (participants/_list).
+
+.participant-row__actions {
+  flex: none;
+
+  form { display: contents; } // button_to wraps each button in a form
+}
+
+// The two halves of a long list read as one list.
+.participant-list--more {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.participant-list--rest {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+
+  > .list-group-item:first-child { border-top-width: 0; }
+}
+
+.participant-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  width: 100%;
+  padding: .6rem 1rem;
+  border: 1px solid var(--sq-glass-border);
+  border-top-width: 0;
+  border-radius: 0 0 var(--bs-list-group-border-radius, .5rem) var(--bs-list-group-border-radius, .5rem);
+  background: var(--sq-glass-input);
+  color: var(--bs-secondary-color);
+  font-size: .875rem;
+  font-weight: 600;
+  transition: color .25s ease, background-color .25s ease;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--sq-focus);
+    background: rgba($sq-lime, .06);
+  }
+
+  &:focus-visible { outline: 2px solid var(--sq-focus); outline-offset: 2px; }
+}
+
+.participant-more__arrow {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+}
+
+.participant-more[aria-expanded="true"] .participant-more__arrow { transform: rotate(180deg); }
+.participant-more__open,
+.participant-more[aria-expanded="true"] .participant-more__closed { display: none; }
+.participant-more[aria-expanded="true"] .participant-more__open { display: inline; }
+
+// ---------------------------------------------------------------------------
 // Guest pages: the photo at the top, fading into the page, and the invite card.
 
 .guest-hero {
@@ -445,6 +508,7 @@ body > .container-fluid .card { animation: sq-rise .65s cubic-bezier(.2, .7, .2,
   .sidekick__chip,
   .group-new-card,
   .event-row,
+  .participant-more__arrow,
   .group-picture,
   .activity-picture { transition: none; }
 }
