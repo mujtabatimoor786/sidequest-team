@@ -1,0 +1,141 @@
+// The Quest Buddy (shared/_quest_buddy.html.erb, quest_buddy_controller.js): a figure
+// made of dots. The controller adds .is-welcome, .is-wave or .is-bye; each plays once.
+
+.quest-buddy {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  pointer-events: none; // never in the way of a click
+
+  circle { fill: var(--sq-focus); }
+}
+
+.quest-buddy__figure {
+  flex: none;
+  overflow: visible;
+}
+
+.quest-buddy--large {
+  margin: auto 0 1rem; // sits low in the sidebar, above Theme
+  padding: 0 .25rem;
+  min-height: 3.5rem;
+
+  .quest-buddy__figure { width: 2.25rem; height: 3.15rem; }
+}
+
+.quest-buddy--small {
+  margin-left: .35rem;
+
+  .quest-buddy__figure { width: 1.1rem; height: 1.55rem; }
+}
+
+// Arms turn at the shoulder (viewBox units).
+.quest-buddy__arm { transform-box: view-box; }
+.quest-buddy__arm--right { transform-origin: 28px 16px; }
+.quest-buddy__arm--left { transform-origin: 12px 16px; }
+.quest-buddy__body { transform-box: view-box; transform-origin: 20px 52px; }
+
+.quest-buddy__bubble {
+  position: relative;
+  margin: 0;
+  padding: .45rem .75rem;
+  border: 1px solid var(--sq-glass-border);
+  border-radius: 1rem 1rem 1rem .25rem;
+  @include sq-glass(var(--sq-glass-strong), 12px);
+  font-size: .8rem;
+  font-weight: 600;
+  line-height: 1.3;
+  opacity: 0;
+  transform: translateY(4px) scale(.96);
+  transition: opacity .35s ease, transform .35s cubic-bezier(.2, .7, .2, 1);
+
+  &:empty { display: none; }
+
+  &.is-shown {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.quest-buddy.is-welcome {
+  .quest-buddy__arm--right { animation: sq-buddy-wave .5s ease-in-out .3s 3 both; }
+  .quest-buddy__body { animation: sq-buddy-hop .6s cubic-bezier(.3, .8, .3, 1) both; }
+}
+
+.quest-buddy.is-wave .quest-buddy__arm--right { animation: sq-buddy-wave .5s ease-in-out .4s 2 both; }
+
+.quest-buddy.is-bye {
+  .quest-buddy__arm--right { animation: sq-buddy-wave .45s ease-in-out infinite; }
+  .quest-buddy__arm--left { transform: rotate(135deg); animation: sq-buddy-wave-left .45s ease-in-out .2s infinite; }
+}
+
+// Log out: a moment to wave bye, centred over the app.
+.quest-buddy-farewell {
+  position: fixed;
+  inset: 0;
+  z-index: 2000; // above the phone menu (offcanvas) and toasts
+  display: grid;
+  place-items: center;
+  background: rgba($sq-base, .45);
+  backdrop-filter: blur(6px);
+  animation: sq-buddy-fade .3s ease both;
+
+  .quest-buddy {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.75rem 2.25rem;
+    border: 1px solid var(--sq-glass-border);
+    border-radius: 1.5rem;
+    @include sq-glass(var(--sq-glass-strong), 20px);
+    box-shadow: var(--sq-glass-shadow);
+    animation: sq-buddy-pop .4s cubic-bezier(.2, .7, .2, 1) both;
+  }
+
+  .quest-buddy__figure { width: 4.5rem; height: 6.3rem; }
+
+  .quest-buddy__bubble {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 1.25rem;
+    font-weight: 800;
+    opacity: 1;
+    transform: none;
+
+    &::before { display: none; } // no glass layer inside the glass card
+  }
+}
+
+[data-bs-theme="light"] .quest-buddy-farewell { background: rgba($sq-light-base, .45); }
+
+@keyframes sq-buddy-wave {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(-28deg); }
+}
+
+// The left arm hangs down; for bye it swings up over the head and waves there.
+@keyframes sq-buddy-wave-left {
+  0%, 100% { transform: rotate(135deg); }
+  50% { transform: rotate(160deg); }
+}
+
+@keyframes sq-buddy-hop {
+  0% { transform: translateY(6px) scaleY(.9); opacity: 0; }
+  60% { transform: translateY(-3px); opacity: 1; }
+  100% { transform: none; }
+}
+
+@keyframes sq-buddy-pop {
+  from { transform: translateY(10px) scale(.92); opacity: 0; }
+}
+
+@keyframes sq-buddy-fade {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quest-buddy *,
+  .quest-buddy,
+  .quest-buddy-farewell { animation: none !important; transition: none !important; }
+}

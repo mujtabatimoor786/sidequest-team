@@ -5,6 +5,7 @@
           data-bs-toggle="offcanvas" data-bs-target="#app-sidebar" aria-controls="app-sidebar"
           aria-label="Open menu">☰</button>
   <%= render "shared/logo", height: "1.75rem" %>
+  <%= render "shared/quest_buddy", size: :small %>
 
   <%# Same rule as the dashboard's SideKick card: a GET must not create the chat. %>
   <% if show_sidekick_topbar_button? %>
@@ -55,13 +56,14 @@
     <% end %>
   </nav>
 
+  <%= render "shared/quest_buddy", size: :large %>
+
   <div class="sidebar-theme">
     <span>Theme</span>
     <%= render "shared/theme_toggle" %>
   </div>
 
-  <%# Accounts made before sign-up asked for a name may not have one. %>
-  <% display_name = current_user.name.presence || current_user.email.split("@").first.capitalize %>
+  <% display_name = display_name_for(current_user) %>
   <div class="sidebar-user">
     <%# Permanent: Turbo keeps this element between pages, so GIFs don't restart. %>
     <%= image_tag avatar_source, alt: "", class: "sidebar-avatar",
@@ -72,7 +74,8 @@
       </div>
       <div class="sidebar-user-meta">
         <%= link_to "Profile", edit_user_registration_path %> ·
-        <%= link_to "Log out", destroy_user_session_path, data: { turbo_method: :delete } %>
+        <%= link_to "Log out", destroy_user_session_path,
+                    data: { turbo_method: :delete, action: "quest-buddy#farewell" } %>
       </div>
     </div>
   </div>

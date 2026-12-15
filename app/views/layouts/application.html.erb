@@ -34,7 +34,9 @@
 
   <body>
     <% if show_sidebar? %>
-      <div class="app">
+      <%# One Quest Buddy controller for the sidebar and the phone top bar figures. %>
+      <div class="app" data-controller="quest-buddy"
+           data-quest-buddy-name-value="<%= display_name_for(current_user) %>">
         <%= render "shared/sidebar" %>
         <main class="app-content">
           <%= render "shared/flashes" %>

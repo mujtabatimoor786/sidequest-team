@@ -13,6 +13,12 @@ module ApplicationHelper
     end
   end
 
+  # The name the sidebar and the Quest Buddy use. Accounts made before sign-up
+  # asked for a name may not have one, so fall back to the start of the email.
+  def display_name_for(user)
+    user.name.presence || user.email.split("@").first.capitalize
+  end
+
   def sidebar_link(label, path, icon:)
     active = current_page?(path)
     link_to path, class: ["sidebar-link", ("active" if active)].compact.join(" "),
