@@ -27,5 +27,8 @@
   </svg>
   <% if size == :large %>
     <p class="quest-buddy__bubble" role="status" data-quest-buddy-target="bubble"></p>
+  <% else %>
+    <%# Phones: the welcome only, under the top bar (the sidebar one is announced). %>
+    <p class="quest-buddy__bubble" aria-hidden="true" data-quest-buddy-target="bubble" data-welcome-only></p>
   <% end %>
 </div>

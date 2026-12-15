@@ -19,6 +19,12 @@ module ApplicationHelper
     user.name.presence || user.email.split("@").first.capitalize
   end
 
+  # Changes with every sign-in (Devise renews the session id on login), so the
+  # Quest Buddy welcomes once per sign-in. A hash: the id itself never reaches the page.
+  def quest_buddy_visit_key
+    Digest::SHA256.hexdigest("quest-buddy:#{session.id}")[0, 16]
+  end
+
   def sidebar_link(label, path, icon:)
     active = current_page?(path)
     link_to path, class: ["sidebar-link", ("active" if active)].compact.join(" "),

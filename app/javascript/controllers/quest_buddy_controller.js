@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // The Quest Buddy (shared/_quest_buddy.html.erb). On each page it waves once:
 // a welcome on the first page after logging in, a friendly hi after that.
 // On Log out it waves bye for a moment, then logs out as usual.
-const WELCOMED = "sq-buddy-welcomed"
+const WELCOMED = "sq-buddy-welcomed" // holds the visit key of the sign-in already welcomed
 const BYE_MS = 1500
 const BUBBLE_MS = 4500
 
@@ -18,15 +18,17 @@ const LINES = [
 
 export default class extends Controller {
   static targets = ["figure", "bubble"]
-  static values = { name: String }
+  static values = { name: String, visit: String }
 
   connect() {
-    const welcome = !this.storage("get")
+    // A page restored by Back after logging out is an older visit: it must not
+    // use up the next sign-in's welcome, so only a new visit key counts.
+    const welcome = this.storage("get") !== this.visitValue
     if (welcome) this.storage("set")
 
     const message = welcome ? `Welcome back, ${this.nameValue}!` : this.lineFor(location.pathname)
     this.play(welcome ? "is-welcome" : "is-wave")
-    this.say(message)
+    this.say(message, welcome)
   }
 
   disconnect() {
@@ -42,7 +44,15 @@ export default class extends Controller {
 
     const link = event.currentTarget
     this.storage("remove") // the next login gets a welcome again
-    document.body.append(this.farewellCard())
+    const overlay = this.farewellCard()
+    document.body.append(overlay)
+    // Back after logging out can restore this page from the browser's memory,
+    // overlay and all: clear it so the page is usable again.
+    window.addEventListener("pageshow", (shown) => {
+      if (!shown.persisted) return
+      overlay.remove()
+      this.leaving = false
+    }, { once: true })
     // Reduced motion: no waving, but the still card stays long enough to read.
     setTimeout(() => this.logOut(link.href), this.reducedMotion ? 900 : BYE_MS)
   }
@@ -57,13 +67,14 @@ export default class extends Controller {
     })
   }
 
-  say(message) {
-    if (!this.hasBubbleTarget) return
-    const bubble = this.bubbleTarget
-    bubble.textContent = message
-    requestAnimationFrame(() => bubble.classList.add("is-shown"))
+  say(message, welcome) {
+    const bubbles = this.bubbleTargets.filter((b) => welcome || !("welcomeOnly" in b.dataset))
+    bubbles.forEach((bubble) => {
+      bubble.textContent = message
+      requestAnimationFrame(() => bubble.classList.add("is-shown"))
+    })
     clearTimeout(this.bubbleTimer)
-    this.bubbleTimer = setTimeout(() => bubble.classList.remove("is-shown"), BUBBLE_MS)
+    this.bubbleTimer = setTimeout(() => bubbles.forEach((b) => b.classList.remove("is-shown")), BUBBLE_MS)
   }
 
   lineFor(path) {
@@ -121,10 +132,10 @@ export default class extends Controller {
   storage(action) {
     try {
       if (action === "get") return sessionStorage.getItem(WELCOMED)
-      if (action === "set") return sessionStorage.setItem(WELCOMED, "1")
+      if (action === "set") return sessionStorage.setItem(WELCOMED, this.visitValue)
       return sessionStorage.removeItem(WELCOMED)
     } catch {
-      return action === "get" ? "1" : null // storage blocked: just wave, never block logout
+      return action === "get" ? this.visitValue : null // storage blocked: just wave, never block logout
     }
   }
 

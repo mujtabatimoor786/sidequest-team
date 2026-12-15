@@ -24,7 +24,17 @@
 }
 
 .quest-buddy--small {
+  position: relative;
   margin-left: .35rem;
+
+  // The phone welcome hangs just under the top bar.
+  .quest-buddy__bubble {
+    position: absolute;
+    top: calc(100% + .9rem);
+    left: -2rem;
+    white-space: nowrap;
+    z-index: 5;
+  }
 
   .quest-buddy__figure { width: 1.05rem; height: 1.7rem; }
 }
@@ -81,6 +91,7 @@
   animation: sq-buddy-fade .3s ease both;
 
   .quest-buddy {
+    position: relative; // holds the card's glass layer (sq-glass ::before)
     flex-direction: column;
     gap: 1rem;
     padding: 1.75rem 2.25rem;
