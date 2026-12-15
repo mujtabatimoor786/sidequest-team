@@ -152,11 +152,33 @@ body {
   }
 
   // Landing page and the sign-in / sign-up cards
+  // By day: a pale wash over the photo and milky glass.
   .landing-page {
-    .landing-check { background: $sq-light-lime-text; }
-    .landing-panel { background: $sq-light-raised; border-color: $sq-light-border; }
-    .landing-card { box-shadow: 0 1px 2px rgba($sq-light-text, .06), 0 8px 24px rgba($sq-light-text, .06); }
+    --landing-glass-bg: #{rgba(#fff, .62)};
+    --landing-glass-border: #{rgba(#fff, .7)};
+    --landing-glass-highlight: #{rgba(#fff, .9)};
+    --landing-wash: linear-gradient(90deg, #{rgba($sq-light-base, .95)} 0%, #{rgba($sq-light-base, .8)} 40%,
+                                    #{rgba($sq-light-base, .15)} 72%, #{rgba($sq-light-base, .3)} 100%);
+    --landing-fade: #{$sq-light-base};
+
+    @include media-breakpoint-down(xl) {
+      --landing-wash: linear-gradient(180deg, #{rgba($sq-light-base, .55)} 0%, #{rgba($sq-light-base, .9)} 55%);
+    }
+
+    .landing-glass { box-shadow: 0 18px 50px rgba($sq-light-text, .12), inset 0 1px 0 var(--landing-glass-highlight); }
+    .landing-map:hover,
+    .landing-feature:hover { border-color: #fff; }
+    .landing-eyebrow { color: $sq-light-lime-text; background: rgba(#fff, .6); border-color: rgba($sq-light-lime-text, .3); }
+    .landing-eyebrow-dot { background: $sq-light-lime-text; }
+    .landing-feature-icon--teal { color: $sq-light-teal; }
+    .landing-feature-icon--lime { color: $sq-light-lime-text; }
+    .landing-feature-icon--orange { color: $sq-light-orange; }
     .form-label { color: $sq-light-muted; }
+
+    .form-control {
+      background-color: rgba(#fff, .75);
+      border-color: $sq-light-border;
+    }
 
     .form-control:-webkit-autofill {
       -webkit-box-shadow: 0 0 0 1000px $sq-light-raised inset;

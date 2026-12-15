@@ -1,0 +1,450 @@
+// The glass look and its motion, across the whole app.
+//
+// Imported last (components/_index.scss), so it restyles what the other
+// components draw without changing their files or any view: a softly blurred
+// copy of the landing photo behind every page, frosted cards, sidebar and chat,
+// and motion that follows the app's flow (cards rise in, poll bars fill,
+// SideKick's messages and ideas arrive, the Quest Ticket prints).
+// The landing page keeps its own, stronger version (pages/landing.scss).
+// Visitors who ask for less motion get every page standing still (bottom).
+
+:root,
+[data-bs-theme="dark"] {
+  --sq-glass: #{rgba($sq-surface, .55)};          // cards
+  --sq-glass-strong: #{rgba($sq-raised, .72)};    // sidebar, top bar, menus
+  --sq-glass-input: #{rgba($sq-base, .45)};       // inputs, lists, boxes inside cards
+  --sq-glass-border: #{rgba(#fff, .09)};
+  --sq-glass-border-hover: #{rgba(#fff, .2)};
+  --sq-glass-highlight: #{rgba(#fff, .06)};       // the light catching the top edge
+  --sq-glass-shadow: 0 18px 50px #{rgba(#000, .28)};
+  --sq-focus: #{$sq-lime};
+  --sq-backdrop-opacity: .3;
+}
+
+[data-bs-theme="light"] {
+  --sq-glass: #{rgba(#fff, .62)};
+  --sq-glass-strong: #{rgba(#fff, .72)};
+  --sq-glass-input: #{rgba(#fff, .7)};
+  --sq-glass-border: #{rgba($sq-light-text, .08)};
+  --sq-glass-border-hover: #{rgba($sq-light-text, .18)};
+  --sq-glass-highlight: #{rgba(#fff, .85)};
+  --sq-glass-shadow: 0 14px 40px #{rgba($sq-light-text, .08)};
+  --sq-focus: #{$sq-light-lime-text};
+  --sq-backdrop-opacity: .16;
+}
+
+// ---------------------------------------------------------------------------
+// Behind every page: the landing photo, blurred to colour only, drifting slowly.
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -10%;
+  z-index: -1;
+  background: image-url("landing-hero.jpg") center 40% / cover no-repeat;
+  filter: blur(64px) saturate(140%);
+  opacity: var(--sq-backdrop-opacity);
+  animation: sq-drift 40s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+// ---------------------------------------------------------------------------
+// Cards
+
+.card {
+  @include sq-glass(var(--sq-glass), 20px);
+  --bs-card-border-color: var(--sq-glass-border);
+  --bs-card-cap-bg: var(--sq-glass-input);
+  box-shadow: var(--sq-glass-shadow), inset 0 1px 0 var(--sq-glass-highlight);
+  transition: translate .35s cubic-bezier(.2, .7, .2, 1), border-color .35s ease, box-shadow .35s ease;
+
+  .card { box-shadow: inset 0 1px 0 var(--sq-glass-highlight); }
+}
+
+// A card that is one big link (group cards...): lifts, and its picture zooms.
+.card:has(.stretched-link) {
+  &:hover {
+    translate: 0 -4px;
+    border-color: var(--sq-glass-border-hover);
+  }
+
+  .group-picture,
+  .activity-picture { transition: scale .8s cubic-bezier(.2, .7, .2, 1); }
+
+  &:hover .group-picture,
+  &:hover .activity-picture { scale: 1.06; }
+}
+
+// Pages rise in: the title, then the cards one after another.
+.app-content {
+  h1 {
+    font-weight: 800;
+    letter-spacing: -.03em;
+    animation: sq-rise .6s cubic-bezier(.2, .7, .2, 1) both;
+  }
+
+  .card { animation: sq-rise .65s cubic-bezier(.2, .7, .2, 1) .08s both; }
+  .card .card { animation: none; }
+
+  @for $i from 2 through 8 {
+    .row > :nth-child(#{$i}) > .card,
+    .row > :nth-child(#{$i}) > * > .card { animation-delay: #{.08s + ($i - 1) * .07s}; }
+  }
+}
+
+// Guest pages and the other pages without the sidebar: the same, without the stagger.
+body > .container .card,
+body > .container-fluid .card { animation: sq-rise .65s cubic-bezier(.2, .7, .2, 1) .08s both; }
+
+// ---------------------------------------------------------------------------
+// Buttons, inputs, lists, tables, menus
+
+.btn {
+  transition: translate .2s ease, box-shadow .2s ease, background-color .15s ease,
+              border-color .15s ease, color .15s ease;
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  translate: 0 -1px;
+  box-shadow: 0 10px 26px rgba($sq-lime, .3);
+}
+
+[class*="btn-outline-"] { --bs-btn-bg: var(--sq-glass-input); }
+
+.form-control,
+.form-select {
+  background-color: var(--sq-glass-input);
+  border-color: var(--sq-glass-border);
+  transition: border-color .2s ease, box-shadow .2s ease;
+
+  &:focus {
+    border-color: var(--sq-focus);
+    box-shadow: 0 0 0 3px rgba($sq-lime, .18);
+  }
+}
+
+.list-group {
+  --bs-list-group-bg: var(--sq-glass-input);
+  --bs-list-group-border-color: var(--sq-glass-border);
+}
+
+.table { --bs-table-bg: transparent; }
+
+.dropdown-menu {
+  @include sq-glass(var(--sq-glass-strong), 20px);
+  --bs-dropdown-border-color: var(--sq-glass-border);
+  box-shadow: var(--sq-glass-shadow);
+}
+
+// Progress bars (responses, poll votes, planning window) fill up on arrival.
+.progress { --bs-progress-bg: #{rgba(#fff, .08)}; }
+[data-bs-theme="light"] .progress { --bs-progress-bg: #{rgba($sq-light-text, .08)}; }
+
+.progress-bar {
+  transform-origin: left;
+  animation: sq-fill 1.2s cubic-bezier(.3, .8, .2, 1) .35s both;
+}
+
+// Flash messages slide up into the corner.
+.alert { animation: sq-toast .45s cubic-bezier(.2, .8, .2, 1) both; }
+
+// ---------------------------------------------------------------------------
+// Sidebar and the phone top bar
+
+.sidebar {
+  background: transparent !important; // _sidebar.scss needs !important over Bootstrap's offcanvas
+  @include sq-glass(var(--sq-glass-strong), 24px);
+  border-color: var(--sq-glass-border) !important;
+}
+
+.app-topbar {
+  @include sq-glass(var(--sq-glass-strong), 18px);
+  border-bottom-color: var(--sq-glass-border);
+}
+
+.sidebar-link {
+  transition: background-color .15s, color .15s, translate .2s ease;
+
+  &:hover:not(.active) { translate: 2px 0; }
+}
+
+.sidebar-user { border-color: var(--sq-glass-border); }
+
+// ---------------------------------------------------------------------------
+// SideKick: glass chat, and messages and ideas that arrive one by one.
+
+.sidekick {
+  --sk-surface: #{rgba($sq-surface, .5)};
+  --sk-surface-2: #{rgba($sq-base, .45)};
+  --sk-border: #{rgba(#fff, .09)};
+}
+
+[data-bs-theme="light"] .sidekick {
+  --sk-surface: #{rgba(#fff, .62)};
+  --sk-surface-2: #{rgba(#fff, .72)};
+  --sk-border: #{rgba($sq-light-text, .08)};
+}
+
+.sidekick__chat,
+.sidekick__card {
+  position: relative;
+  @include sq-glass(var(--sk-surface), 22px);
+  box-shadow: var(--sq-glass-shadow);
+}
+
+.sidekick__chat { animation: sq-rise .6s cubic-bezier(.2, .7, .2, 1) both; }
+.sidekick__card { animation: sq-rise .6s cubic-bezier(.2, .7, .2, 1) .15s both; }
+
+.sidekick__logo,
+.sidekick__empty-logo { animation: sq-glow 3s ease-in-out infinite; }
+
+.sidekick__online { animation: sq-blink 1.8s ease-in-out infinite; }
+
+.chat-message { animation: sq-rise .45s cubic-bezier(.2, .7, .2, 1) both; }
+
+.chat-suggestion {
+  animation: sq-slide .55s cubic-bezier(.2, .8, .2, 1) both;
+
+  @for $i from 2 through 6 {
+    &:nth-child(#{$i}) { animation-delay: #{($i - 1) * .12s}; }
+  }
+}
+
+.sidekick__chip {
+  transition: border-color .2s ease, background-color .2s ease, translate .2s ease;
+
+  &:hover { translate: 0 -1px; }
+}
+
+// ---------------------------------------------------------------------------
+// My groups: "Start a new crew" and the event rows' date chips.
+
+.group-new-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  height: 100%;
+  min-height: 14rem;
+  border: 1.5px dashed var(--sq-glass-border-hover);
+  border-radius: $card-border-radius;
+  color: var(--bs-secondary-color);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color .3s ease, background-color .3s ease, color .3s ease;
+  animation: sq-rise .65s cubic-bezier(.2, .7, .2, 1) .3s both;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--sq-focus);
+    background: rgba($sq-lime, .06);
+    color: var(--sq-focus);
+  }
+}
+
+.group-new-card__plus {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.event-row {
+  background-color: var(--sq-glass-input) !important; // over bg-body-tertiary
+  border-color: var(--sq-glass-border) !important;
+  transition: translate .3s ease, border-color .3s ease;
+
+  &:hover {
+    translate: 0 -2px;
+    border-color: var(--sq-glass-border-hover) !important;
+  }
+}
+
+.event-row__date {
+  flex: none;
+  width: 3.25rem;
+  padding: .4rem 0;
+  border-radius: .75rem;
+  text-align: center;
+  color: $sq-lime;
+  background: rgba($sq-lime, .12);
+
+  &--final {
+    color: $sq-teal;
+    background: rgba($sq-teal, .14);
+  }
+}
+
+[data-bs-theme="light"] .event-row__date { color: $sq-light-lime-text; }
+[data-bs-theme="light"] .event-row__date--final { color: $sq-light-teal; }
+
+.event-row__month {
+  display: block;
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.event-row__day {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+// ---------------------------------------------------------------------------
+// Event dashboard: the "Who's answered" ring (events/_participants_panel).
+
+.response-ring {
+  position: relative;
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+
+  svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  circle {
+    fill: none;
+    stroke-width: 7;
+  }
+}
+
+.response-ring__track { stroke: var(--sq-glass-border); }
+
+.response-ring__fill {
+  stroke: $sq-lime;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--done));
+  animation: sq-ring 1.6s cubic-bezier(.3, .8, .2, 1) .4s both;
+}
+
+[data-bs-theme="light"] .response-ring__fill { stroke: $sq-light-lime-text; }
+
+.response-ring__count {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: .9rem;
+  font-weight: 800;
+}
+
+// ---------------------------------------------------------------------------
+// Guest pages: the photo at the top, fading into the page, and the invite card.
+
+.guest-hero {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  height: 24rem;
+  background:
+    linear-gradient(180deg, rgba($sq-base, .2) 0%, rgba($sq-base, .5) 100%),
+    image-url("landing-hero.jpg") 80% 70% / cover no-repeat;
+  // Fades out into the page's own background instead of ending in an edge.
+  mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
+  pointer-events: none;
+}
+
+[data-bs-theme="light"] .guest-hero {
+  background:
+    linear-gradient(180deg, rgba($sq-light-base, .6) 0%, rgba($sq-light-base, .8) 100%),
+    image-url("landing-hero.jpg") 80% 70% / cover no-repeat;
+}
+
+.guest-invite-card { margin-top: 7rem; }
+
+.guest-invite-card__from {
+  font-size: .875rem;
+  color: var(--bs-secondary-color);
+}
+
+// ---------------------------------------------------------------------------
+// The Quest Ticket prints, top to bottom. No fill afterwards, so the clip
+// never cuts its shadow.
+
+.quest-ticket { animation: sq-print 1.1s cubic-bezier(.5, 0, .2, 1) .3s backwards; }
+
+// ---------------------------------------------------------------------------
+
+@keyframes sq-drift {
+  from { transform: scale(1.1); }
+  to { transform: scale(1.25) translate(2%, -2%); }
+}
+
+@keyframes sq-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes sq-slide {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes sq-fill {
+  from { transform: scaleX(0); }
+}
+
+@keyframes sq-ring {
+  from { stroke-dashoffset: 1; }
+}
+
+@keyframes sq-toast {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+@keyframes sq-print {
+  from { clip-path: inset(-10% -10% 100% -10%); transform: translateY(-8px); }
+  to { clip-path: inset(-10% -10% -10% -10%); transform: none; }
+}
+
+@keyframes sq-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba($sq-lime, 0); }
+  50% { box-shadow: 0 0 20px 2px rgba($sq-lime, .3); }
+}
+
+@keyframes sq-blink {
+  50% { opacity: .35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  .app-content h1,
+  .card,
+  .progress-bar,
+  .alert,
+  .sidekick__chat,
+  .sidekick__card,
+  .sidekick__logo,
+  .sidekick__empty-logo,
+  .sidekick__online,
+  .chat-message,
+  .chat-suggestion,
+  .group-new-card,
+  .response-ring__fill,
+  .quest-ticket { animation: none !important; }
+
+  .card,
+  .btn,
+  .sidebar-link,
+  .sidekick__chip,
+  .group-new-card,
+  .event-row,
+  .group-picture,
+  .activity-picture { transition: none; }
+}

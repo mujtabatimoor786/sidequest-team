@@ -20,8 +20,14 @@
      end %>
 
 <%# The whole row links to the event: stretched-link spreads the name's link over the row. %>
-<div class="bg-body-tertiary border rounded-3 px-3 py-3 d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative">
-  <div class="min-w-0">
+<%# The date chip repeats a date from the details line, for the eye only. %>
+<% chip_date = event.final_plan? ? event.scheduled_at : event.earliest_date %>
+<div class="event-row bg-body-tertiary border rounded-3 px-3 py-3 d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative">
+  <span class="event-row__date <%= "event-row__date--final" if event.final_plan? %>" aria-hidden="true">
+    <span class="event-row__month"><%= chip_date.strftime("%b") %></span>
+    <span class="event-row__day"><%= chip_date.day %></span>
+  </span>
+  <div class="min-w-0 flex-grow-1">
     <%= link_to title, event_path(event), class: "fw-semibold link-light text-decoration-none stretched-link" %>
     <div class="small text-body-secondary"><%= details.compact.join(" · ") %></div>
   </div>

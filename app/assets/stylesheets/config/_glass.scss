@@ -1,0 +1,25 @@
+// Frosted glass: the page behind shows through, blurred.
+//
+// The blur sits on a ::before layer behind the element's content, not on the
+// element itself: backdrop-filter on an element makes it the containing block
+// of position: fixed children, which would trap the flash messages
+// (components/_alert.scss) inside a card. The element must be positioned
+// (relative, sticky, fixed...); isolation keeps the layer behind its content only.
+//
+// $bg: the tint, usually a CSS variable so it follows the theme (components/_glass.scss).
+@mixin sq-glass($bg: var(--sq-glass), $blur: 20px) {
+  isolation: isolate;
+  background-color: transparent;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: $bg;
+    backdrop-filter: blur($blur) saturate(150%);
+    -webkit-backdrop-filter: blur($blur) saturate(150%);
+    pointer-events: none;
+  }
+}

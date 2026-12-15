@@ -1,52 +1,72 @@
 <%# The landing page (prototype screen 01). Also rendered by the Devise pages, so
     signing in, signing up and resetting a password all happen here; each page
     only picks which card shows on the right.
+    Look: a full-bleed photo (images/landing-hero.jpg, made with Higgsfield) under
+    frosted-glass panels that rise in one after another. Styles: pages/landing.scss.
     Locals: card (sign_in, sign_up, forgot_password, reset_password),
             user (optional: the Devise resource, keeps typed values and errors) %>
 <% content_for :flashes_in_page, "true" %>
 
 <main class="landing-page">
-  <div class="row g-0 min-vh-100">
-    <section class="col-xl landing-hero d-flex flex-column justify-content-center gap-4">
-      <div class="d-flex align-items-center gap-3">
-        <%= render "shared/logo", height: "3rem" %>
-        <span class="small text-body-secondary">Plan less. Meet more.</span>
-      </div>
+  <div class="landing-backdrop" aria-hidden="true">
+    <div class="landing-photo"></div>
+  </div>
 
-      <h1 class="landing-headline mb-0">
-        Plan less.<br>
-        <span class="text-primary">Meet more.</span>
-      </h1>
+  <div class="landing-shell">
+    <header class="landing-bar landing-glass landing-rise">
+      <%= render "shared/logo", height: "2rem" %>
+      <span class="landing-bar-tagline">Plan less. Meet more.</span>
+    </header>
 
-      <p class="landing-lead text-body-secondary mb-0">
-        Create an event, invite your friends, and let everyone share when they’re free,
-        what they like and what they can spend. No more endless group chats.
-      </p>
+    <div class="landing-main">
+      <section class="landing-hero">
+        <span class="landing-eyebrow landing-rise" style="--delay: .15s">
+          <span class="landing-eyebrow-dot"></span>
+          Group plans, minus the group chat
+        </span>
 
-      <%# Tablets and up: the animated quest map. Phones keep the feature list. %>
-      <div class="d-none d-md-block">
-        <%= render "pages/quest_map" %>
-      </div>
+        <h1 class="landing-headline landing-rise" style="--delay: .3s">
+          Plan less.<br>
+          <span class="text-primary">Meet more.</span>
+        </h1>
 
-      <ul class="list-unstyled d-flex flex-column gap-3 mb-0 d-md-none">
-        <% ["Friends answer from a personal link, no account needed",
-            "SideKick suggests ideas that fit the whole group",
-            "Everyone ranks the options, you make it final"].each do |feature| %>
-          <li class="d-flex align-items-center gap-3">
-            <span class="landing-check"><%= image_tag "icon-check.svg", alt: "", width: 14, height: 14 %></span>
-            <%= feature %>
-          </li>
-        <% end %>
-      </ul>
-    </section>
+        <p class="landing-lead landing-rise" style="--delay: .45s">
+          Create an event, invite your friends, and let everyone share when they’re free,
+          what they like and what they can spend. No more endless group chats.
+        </p>
 
-    <section class="col-xl-auto landing-panel d-flex align-items-center justify-content-center">
-      <div class="card landing-card w-100">
-        <div class="card-body">
-          <%= render "shared/flashes" %>
-          <%= render "pages/auth/#{card}", user: local_assigns[:user] || User.new %>
+        <%# Tablets and up: the animated quest map, on a glass card. %>
+        <div class="landing-map landing-glass landing-rise d-none d-md-block" style="--delay: .6s">
+          <div class="landing-map-label">Your quest</div>
+          <%= render "pages/quest_map" %>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <section class="landing-panel">
+        <div class="card landing-card landing-glass landing-rise w-100" style="--delay: .5s">
+          <div class="card-body">
+            <%= render "shared/flashes" %>
+            <%= render "pages/auth/#{card}", user: local_assigns[:user] || User.new %>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <ul class="landing-features list-unstyled mb-0">
+      <% [["link", "teal", "One link per friend", "They answer from a personal link, no account needed."],
+          ["sparkle", "lime", "SideKick suggests", "Ideas that fit the whole group’s budget and taste."],
+          ["vote", "orange", "Everyone votes", "The group ranks the options, you make it final."]
+         ].each_with_index do |(icon, color, title, text), index| %>
+        <li class="landing-feature landing-glass landing-rise" style="--delay: <%= 0.9 + index * 0.15 %>s">
+          <span class="landing-feature-icon landing-feature-icon--<%= color %>">
+            <%= render "pages/landing_icon", name: icon %>
+          </span>
+          <span>
+            <strong class="landing-feature-title"><%= title %></strong>
+            <span class="landing-feature-text"><%= text %></span>
+          </span>
+        </li>
+      <% end %>
+    </ul>
   </div>
 </main>
