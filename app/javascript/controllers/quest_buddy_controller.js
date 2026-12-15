@@ -43,7 +43,8 @@ export default class extends Controller {
     const link = event.currentTarget
     this.storage("remove") // the next login gets a welcome again
     document.body.append(this.farewellCard())
-    setTimeout(() => this.logOut(link.href), this.reducedMotion ? 0 : BYE_MS)
+    // Reduced motion: no waving, but the still card stays long enough to read.
+    setTimeout(() => this.logOut(link.href), this.reducedMotion ? 900 : BYE_MS)
   }
 
   // Private

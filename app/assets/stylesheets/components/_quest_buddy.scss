@@ -20,20 +20,20 @@
   padding: 0 .25rem;
   min-height: 3.5rem;
 
-  .quest-buddy__figure { width: 2.25rem; height: 3.15rem; }
+  .quest-buddy__figure { width: 2.1rem; height: 3.35rem; }
 }
 
 .quest-buddy--small {
   margin-left: .35rem;
 
-  .quest-buddy__figure { width: 1.1rem; height: 1.55rem; }
+  .quest-buddy__figure { width: 1.05rem; height: 1.7rem; }
 }
 
 // Arms turn at the shoulder (viewBox units).
 .quest-buddy__arm { transform-box: view-box; }
-.quest-buddy__arm--right { transform-origin: 28px 16px; }
-.quest-buddy__arm--left { transform-origin: 12px 16px; }
-.quest-buddy__body { transform-box: view-box; transform-origin: 20px 52px; }
+.quest-buddy__arm--right { transform-origin: 27px 18px; }
+.quest-buddy__arm--left { transform-origin: 13px 18px; }
+.quest-buddy__body { transform-box: view-box; transform-origin: 20px 60px; }
 
 .quest-buddy__bubble {
   position: relative;
@@ -66,7 +66,7 @@
 
 .quest-buddy.is-bye {
   .quest-buddy__arm--right { animation: sq-buddy-wave .45s ease-in-out infinite; }
-  .quest-buddy__arm--left { transform: rotate(135deg); animation: sq-buddy-wave-left .45s ease-in-out .2s infinite; }
+  .quest-buddy__arm--left { transform: rotate(140deg); animation: sq-buddy-wave-left .45s ease-in-out .2s infinite; }
 }
 
 // Log out: a moment to wave bye, centred over the app.
@@ -91,7 +91,7 @@
     animation: sq-buddy-pop .4s cubic-bezier(.2, .7, .2, 1) both;
   }
 
-  .quest-buddy__figure { width: 4.5rem; height: 6.3rem; }
+  .quest-buddy__figure { width: 4.25rem; height: 6.8rem; }
 
   .quest-buddy__bubble {
     padding: 0;
@@ -111,13 +111,14 @@
 
 @keyframes sq-buddy-wave {
   0%, 100% { transform: rotate(0); }
-  50% { transform: rotate(-28deg); }
+  35% { transform: rotate(-32deg); }
+  70% { transform: rotate(12deg); }
 }
 
 // The left arm hangs down; for bye it swings up over the head and waves there.
 @keyframes sq-buddy-wave-left {
-  0%, 100% { transform: rotate(135deg); }
-  50% { transform: rotate(160deg); }
+  0%, 100% { transform: rotate(140deg); }
+  50% { transform: rotate(170deg); }
 }
 
 @keyframes sq-buddy-hop {
