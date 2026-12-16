@@ -12,9 +12,12 @@
       <% suggestion = suggestion.except(:starts_at, :date_poll, :free_count) if @event.scheduled_at_changed? %>
       <% activity_id = suggestion[:activity]&.id || @event.selected_activity_id %>
       <% scheduled_at = suggestion[:starts_at] || @event.scheduled_at %>
+      <%# events/show keeps the scroll position on same-page refreshes; "advance" makes
+          finalizing a normal visit, so the ticket opens at the top. %>
       <%= simple_form_for @event,
                           url: finalize_event_path(@event),
-                          method: :patch do |f| %>
+                          method: :patch,
+                          html: { data: { turbo_action: "advance" } } do |f| %>
         <%= f.error_notification %>
 
         <%= f.input :selected_activity_id,

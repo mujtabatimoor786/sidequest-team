@@ -276,6 +276,17 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#suggested-plan", text: /Thu 14 Jan, when 1 of 1 are free\. Pick a time\./
   end
 
+  # The page preserves scroll on same-page refreshes; finalizing must instead open
+  # the ticket at the top, so the form makes a normal (advance) visit.
+  test "finalizing opens the event page at the top, not at the old scroll position" do
+    @event.activities.create!(title: "Bowling")
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "form[action=?][data-turbo-action=advance]", finalize_event_path(@event)
+  end
+
   test "after Undo finalize, the suggestion beats the old choice" do
     bowling = @event.activities.create!(title: "Bowling")
     @participant.update!(available_dates: "2027-01-14")
