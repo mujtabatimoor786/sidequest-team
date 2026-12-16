@@ -62,9 +62,13 @@
 </section>
 
 <div class="d-flex flex-wrap gap-2 mb-4">
-  <%# A file every calendar app opens. Not a page, so Turbo must leave it alone. %>
-  <%= link_to "Add to calendar", event_calendar_path(event.signed_id(purpose: :calendar, expires_in: 1.day), format: :ics),
-              class: "btn btn-sm btn-outline-primary", data: { turbo: false } %>
+  <%# Opens Google Calendar's new-event page, filled in, in a new tab. %>
+  <%= link_to "Add to Google Calendar", google_calendar_url(event),
+              class: "btn btn-sm btn-outline-primary", target: "_blank", rel: "noopener noreferrer" %>
+  <%# For Apple and Outlook: a calendar file. Not a page, so Turbo must leave it alone. %>
+  <%= link_to "Apple / Outlook", event_calendar_path(event.signed_id(purpose: :calendar, expires_in: 1.day), format: :ics),
+              class: "btn btn-sm btn-outline-secondary", data: { turbo: false },
+              title: "Download a calendar file (.ics)" %>
   <% if activity.location.present? %>
     <%= link_to "Open map", activity_maps_url(activity.title, activity.location),
                 class: "btn btn-sm btn-outline-secondary", target: "_blank", rel: "noopener" %>

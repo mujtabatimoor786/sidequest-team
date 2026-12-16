@@ -24,4 +24,20 @@ module EventsHelper
     colours = event.final_plan? ? "bg-primary-subtle text-primary" : "border text-body-secondary"
     tag.span(event.status.humanize, class: "badge rounded-pill fw-medium #{colours}")
   end
+
+  # "Add to Google Calendar": Google's new-event page, filled in with the final plan.
+  # Same details as the .ics file (EventCalendarFile): two hours long and no time
+  # zone, so 20:00 stays 20:00 in the guest's calendar.
+  def google_calendar_url(event)
+    activity = event.selected_activity
+    starts_at = event.scheduled_at
+    format = "%Y%m%dT%H%M%S"
+    params = { action: "TEMPLATE",
+               text: "#{activity.title} (#{event.name})",
+               dates: "#{starts_at.strftime(format)}/#{(starts_at + 2.hours).strftime(format)}",
+               details: activity.description.presence,
+               location: activity.location.presence }.compact
+
+    "https://calendar.google.com/calendar/render?#{params.to_query}"
+  end
 end

@@ -37,9 +37,27 @@ class QuestTicketTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "Add to Google Calendar opens Google's new-event page, filled in with the plan" do
+    get guest_invitation_path(token: @sam.token)
+
+    link = css_select("a").find { |a| a.text.strip == "Add to Google Calendar" }
+    assert link, "no Add to Google Calendar link"
+    assert_equal "_blank", link["target"]
+
+    uri = URI.parse(link["href"])
+    assert_equal "https://calendar.google.com/calendar/render", "#{uri.scheme}://#{uri.host}#{uri.path}"
+    query = Rack::Utils.parse_query(uri.query)
+    assert_equal "TEMPLATE", query["action"]
+    assert_equal "Bowling; fun, loud (Weekend trip)", query["text"]
+    # No time zone, like the .ics file: 20:00 stays 20:00. Two hours long.
+    assert_equal "20270115T200000/20270115T220000", query["dates"]
+    assert_equal "a\nb", query["details"]
+    assert_equal "Main St 1", query["location"]
+  end
+
   test "the calendar file works without an account and keeps the local time" do
     get guest_invitation_path(token: @sam.token)
-    get css_select("a[href*='/calendar/']").first["href"]
+    get css_select("a[href^='/calendar/']").first["href"]
 
     assert_response :success
     assert_equal "text/calendar", response.media_type
